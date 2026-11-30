@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.jurisgames.raices.core.KtNode
 import com.jurisgames.raices.core.NodeOptions
@@ -91,5 +92,42 @@ class DesktopReviewFixesTest {
         click("exportPrivate") // pinned: U-R10
         rule.waitUntil(5_000) { exported != null }
         check(exported!!.first.endsWith(".ged") && exported!!.first.contains(java.time.LocalDate.now().toString())) { exported!!.first } // pinned: APP-RULE 220, the day in the name
+    }
+
+    @Test
+    fun anImportCanGoIntoANewTreeThatOpens() {
+        val n = node()
+        val l = n.createList(null, "Ours")
+        File(n.dataDir(), "ui-last-list").writeText(l.id)
+        n.setRelative(l.id, null, RelativeDraft("Ana", "Gómez", "f", "", "", "", "", false, "", ""))
+        val bytes = "0 HEAD\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME José /Muñoz/\n0 @I2@ INDI\n1 NAME Rosa /Díaz/\n0 TRLR\n".toByteArray()
+        rule.setContent { RaicesApp(n, onImport = { done -> done(bytes) }) }
+        click("listMenu")
+        click("importFile")
+        click("importAsNew") // pinned: U-R4 "As a new tree", offered because "Ours" has people
+        waitTag("importNewName")
+        rule.onNodeWithTag("importNewName").performTextClearance()
+        type("importNewName", "Muñoz side")
+        click("importNewGo")
+        rule.waitUntil(10_000) { n.lists().any { it.name == "Muñoz side" && n.relatives(it.id).size == 2 } }
+        check(n.relatives(l.id).size == 1) { "the open tree stays as it was" }
+        val made = n.lists().single { it.name == "Muñoz side" }
+        rule.waitUntil(5_000) { File(n.dataDir(), "ui-last-list").readText().trim() == made.id } // the new tree opens
+        rule.onAllNodes(hasText("New tree “Muñoz side”:", substring = true), useUnmergedTree = true).fetchSemanticsNodes().let { check(it.isNotEmpty()) { "the notice names the new tree" } }
+    }
+
+    @Test
+    fun anEmptyTreeIsNotOfferedANewTree() {
+        val n = node()
+        val l = n.createList(null, "Empty")
+        File(n.dataDir(), "ui-last-list").writeText(l.id)
+        n.setRelative(l.id, null, RelativeDraft("Ana", "Gómez", "f", "", "", "", "", false, "", ""))
+        n.deleteRelative(l.id, n.relatives(l.id).single().id, false)
+        val bytes = "0 HEAD\n0 @I1@ INDI\n1 NAME José /Muñoz/\n0 TRLR\n".toByteArray()
+        rule.setContent { RaicesApp(n, onImport = { done -> done(bytes) }) }
+        click("listMenu")
+        click("importFile")
+        waitTag("importAdd")
+        check(!has("importAsNew")) { "an empty tree is already a new tree" }
     }
 }

@@ -127,18 +127,50 @@ fun importedText(r: TreeImported): String {
  * the main thread, and Undo after (U-R4). A GEDCOM file imported again adds only the people who are new.
  */
 @Composable
-fun ImportDialog(env: Env, list: ListItem, bytes: ByteArray, sharedWith: String, onClose: () -> Unit, onDone: (String, (() -> Unit)?) -> Unit) {
+fun ImportDialog(
+    env: Env, list: ListItem, bytes: ByteArray, sharedWith: String, onClose: () -> Unit,
+    /** "As a new tree" (U-R4): the people go into a tree of their own, which then opens. Null hides the choice. */
+    onNewTree: ((ListItem) -> Unit)? = null,
+    onDone: (String, (() -> Unit)?) -> Unit,
+) {
     val node = env.node
     val scope = rememberCoroutineScope()
     val peek by produceState<Result<FilePeek>?>(null, bytes) { value = withContext(Dispatchers.Default) { runCatching { node.treePeekFile(list.id, bytes) } } }
     var working by remember { mutableStateOf(false) }
+    // the name of the new tree while it is being chosen; null = adding to this tree
+    var naming by remember { mutableStateOf<String?>(null) }
+    // offered only when this tree already has people: an empty tree is already "a new tree"
+    val treeHasPeople = remember(list.id) { runCatching { node.relatives(list.id).isNotEmpty() }.getOrDefault(false) }
     val p = peek?.getOrNull()
+    fun intoNewTree(name: String) {
+        working = true
+        scope.launch {
+            val r = withContext(Dispatchers.Default) {
+                runCatching {
+                    val l = node.createList(null, name)
+                    runCatching { node.setListStyle(l.id, homeHue(node.lists().size - 1), 1u, null) }
+                    l to node.treeImportFile(l.id, bytes, Lang.spanish)
+                }
+            }
+            r.fold({ (l, x) ->
+                onNewTree?.invoke(l)
+                onDone(tr("New tree “{tree}”:", "tree" to l.name) + " " + importedText(x), { node.deleteList(l.id) })
+            }, { onDone(treeError(it), null) })
+        }
+    }
     AlertDialog(
         onDismissRequest = { if (!working) onClose() },
-        title = { Text(tr("Import people")) },
+        title = { Text(if (naming != null) tr("As a new tree") else tr("Import people")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("importPeek")) {
                 when {
+                    naming != null && !working -> {
+                        Text(tr("The people in the file go into a tree of their own; “{tree}” stays as it is.", "tree" to list.name))
+                        androidx.compose.material3.OutlinedTextField(
+                            naming!!, { naming = it }, singleLine = true, label = { Text(tr("Name of the new tree")) },
+                            modifier = Modifier.fillMaxWidth().testTag("importNewName"),
+                        )
+                    }
                     peek == null || working -> Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
                         Text(if (working) tr("Adding them…") else tr("Reading the file…"))
@@ -159,7 +191,9 @@ fun ImportDialog(env: Env, list: ListItem, bytes: ByteArray, sharedWith: String,
             }
         },
         confirmButton = {
-            if (p != null && p.newPeople > 0u && !working) TextButton(onClick = {
+            if (naming != null && !working) TextButton(onClick = { naming?.trim()?.takeIf { it.isNotEmpty() }?.let(::intoNewTree) },
+                enabled = naming!!.isNotBlank(), modifier = Modifier.testTag("importNewGo")) { Text(tr("Create and add")) }
+            else if (p != null && p.newPeople > 0u && !working) TextButton(onClick = {
                 working = true
                 scope.launch {
                     val r = withContext(Dispatchers.Default) { runCatching { node.treeImportFile(list.id, bytes, Lang.spanish) } }
@@ -167,7 +201,15 @@ fun ImportDialog(env: Env, list: ListItem, bytes: ByteArray, sharedWith: String,
                 }
             }, modifier = Modifier.testTag("importAdd")) { Text(tr("Add")) }
         },
-        dismissButton = { if (!working) TextButton(onClick = onClose, modifier = Modifier.testTag("importCancel")) { Text(if (p != null && p.newPeople == 0u) tr("Close") else tr("Cancel")) } },
+        dismissButton = {
+            if (!working) Row {
+                if (naming == null && onNewTree != null && treeHasPeople && p != null && p.people > 0u)
+                    TextButton(onClick = { naming = tr("Imported tree") }, modifier = Modifier.testTag("importAsNew")) { Text(tr("As a new tree")) }
+                TextButton(onClick = { if (naming != null) naming = null else onClose() }, modifier = Modifier.testTag("importCancel")) {
+                    Text(if (naming != null) tr("Back") else if (p != null && p.newPeople == 0u) tr("Close") else tr("Cancel"))
+                }
+            }
+        },
     )
 }
 

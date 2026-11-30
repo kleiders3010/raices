@@ -502,7 +502,7 @@ private fun TreePaneInner(
     }
     if (reminders) RemindersDialog(env, onClose = { reminders = false })
     importing?.let { b ->
-        ImportDialog(env, list, b, sharedWith = if (shared) others else "", onClose = { importing = null }) { message, undo ->
+        ImportDialog(env, list, b, sharedWith = if (shared) others else "", onClose = { importing = null }, onNewTree = listMenu.openTree) { message, undo ->
             importing = null
             env.changed()
             if (undo != null) undoable(message, undo) else say(message)
