@@ -1,6 +1,6 @@
 # Raíces 1.0.1: release notes (draft, 2026-11-29)
 
-Changes committed after v1.0.0 (U-R24 of the 2026-11-29 cold review). Release waits on 1.0.0's Play approval.
+Changes committed after v1.0.0 (U-R24 of the 2026-11-29 cold review). 1.0.0 was approved on Play on 2026-11-29 22:13.
 Check each line against the commits and tests before shipping (DesktopPhotoTest, PrintPageTest, photo_tests).
 
 ## Play "What's new" (500 characters max each)
@@ -13,4 +13,5 @@ Fotos: poné una foto a cada familiar desde su página. Se ve en un círculo jun
 
 ## GitHub release
 
-Same as above. Windows: printing uses the system's print dialog (a printer, or Microsoft Print to PDF).
+- Printing uses Windows' print dialog: a printer, or Microsoft Print to PDF.
+- Photos are made smaller (at most 1600 pixels on a side) before they are saved, so a tree with many photos stays small.
