@@ -1056,8 +1056,10 @@ private fun printLine(x: RelativeItem, word: String?, indent: Int = 0): String {
     return "<p style=\"margin-left:${indent * 18}px\"><b>${esc(fullName(x))}</b>${esc(years + place)}$who</p>"
 }
 
-private fun page(title: String, body: String) = "<html><head><meta charset=\"utf-8\">$PAGE_STYLE</head><body><h1>${esc(title)}</h1>$body" +
-    "<p class=\"foot\">${esc(tr("Printed on {date} from the family tree in Raíces.", "date" to java.time.LocalDate.now().toString()))}</p></body></html>"
+private fun page(title: String, body: String): String {
+    val foot = tr("Printed on {date} from the family tree in Raíces.", "date" to java.time.LocalDate.now().toString())
+    return "<html><head><meta charset=\"utf-8\">$PAGE_STYLE</head><body><h1>${esc(title)}</h1>$body<p class=\"foot\">${esc(foot)}</p></body></html>"
+}
 
 /** The Ancestors screen as a page: one section per generation, the people known in it (U-R24). */
 fun ancestorsHtml(p: RelativeItem, byN: Map<Long, RelativeItem>): String {

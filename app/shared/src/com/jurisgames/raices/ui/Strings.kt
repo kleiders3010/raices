@@ -198,7 +198,6 @@ val ES: Map<String, String> = mapOf(
     "Couldn't undo" to "No se pudo deshacer",
 
     // phone and computer
-    "Changes by others" to "Cambios de otros",
     "Joining" to "Uniéndote",
     "You're in {group}" to "Entraste en {group}",
     "Couldn't find that invite" to "No se encontró esa invitación",
@@ -218,7 +217,6 @@ val ES: Map<String, String> = mapOf(
     "Restore from a backup file" to "Restaurar desde un archivo de copia",
     // budgets (Cada)
     "Edit" to "Editar",
-    "Start" to "Empezar",
     // theme names come from the core (appearance.rs) and are shown with tr(t.name)
     // ---- Cada (46b) ----
     "Your name (so the others know who did what)" to "Tu nombre (para que los demás sepan quién hizo qué)",
@@ -230,9 +228,7 @@ val ES: Map<String, String> = mapOf(
     "Share with family…" to "Compartir con la familia…",
     "Clear" to "Borrar",
     "Back" to "Atrás",
-    "Notes" to "Notas",
     "Discard" to "Descartar",
-    "Change" to "Cambiar",
     "Removed {name}" to "Se quitó {name}",
     "Enter a link code" to "Escribir un código de vínculo",
     "Show a link code" to "Mostrar un código de vínculo",
@@ -263,15 +259,14 @@ val ES: Map<String, String> = mapOf(
     "Saved “{name}” in {dir}" to "Se guardó “{name}” en {dir}",
     "Export" to "Exportar",
     // texts reaching tr() through values (U-O2, APP-RULE 283; SpanishModelTextsTest)
-    "Other" to "Otra",
     "Same as the system" to "Igual que el sistema",
     "Light" to "Claro",
     "Dark" to "Oscuro",
-    "Default" to "Predeterminado",
-    "Forest" to "Bosque",
-    "Ocean" to "Océano",
-    "Sunset" to "Atardecer",
-    "Paper" to "Papel",
+    "Default" to "Predeterminado", // built: themes() names from the core
+    "Forest" to "Bosque", // built: themes() names from the core
+    "Ocean" to "Océano", // built: themes() names from the core
+    "Sunset" to "Atardecer", // built: themes() names from the core
+    "Paper" to "Papel", // built: themes() names from the core
     "On Wi-Fi while charging (and on Wi-Fi while open)" to "Con Wi-Fi mientras carga (y con Wi-Fi mientras está abierta)",
     "On Wi-Fi while the app is open" to "Con Wi-Fi mientras la app está abierta",
     "On" to "Sí",
@@ -288,8 +283,6 @@ val ES: Map<String, String> = mapOf(
     "Something isn't working" to "Algo no funciona",
     // cold UX review U-O4..U-O22 (2026-11-29)
     "Couldn't save the password. Try again." to "No se pudo guardar la contraseña. Probá de nuevo.",
-    "Open" to "Abrir",
-    "Stop" to "Parar",
     "Share “{name}” with your family?" to "¿Compartir “{name}” con tu familia?",
     "Create invite" to "Crear invitación",
     "Choose the backup file" to "Elegir el archivo de copia",
