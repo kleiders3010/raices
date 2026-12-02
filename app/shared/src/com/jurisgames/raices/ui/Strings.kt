@@ -40,6 +40,7 @@ fun userError(e: Throwable?, fallback: String): String {
 
 /** The engine's messages that reach people, in the app's own words (the keys are the engine's text). */
 val CORE_WORDS: Map<String?, String> = mapOf(
+    "someone already joined, so it stays shared" to "Someone already joined, so it stays shared.", // built: the engine's message (unshare_list), matched in userError
     "not a backup file" to "This isn't a Raíces backup file.", // built: the engine's message, matched in userError
     "wrong backup password" to "Wrong backup password.", // built: the engine's message, matched in userError
     "password too short" to "The password is too short.", // built: the engine's message, matched in userError
@@ -74,6 +75,10 @@ val ES: Map<String, String> = mapOf(
     "Undo someone's changes…" to "Deshacer cambios de alguien…",
     "Invite made. Waiting for someone to join." to "Invitación creada. Esperando que alguien se una.",
     "Show invite" to "Ver invitación",
+    "Stop sharing" to "Dejar de compartir",
+    "{name} is on this device only again. The invite no longer opens it." to "{name}: otra vez solo en este dispositivo. La invitación ya no lo abre.",
+    "Couldn't stop sharing" to "No se pudo dejar de compartir",
+    "Someone already joined, so it stays shared." to "Alguien ya se unió, así que se sigue compartiendo.",
     "Delete {name} for everyone?" to "¿Borrar {name} para todos?",
     "Delete for everyone" to "Borrar para todos",
     "Someone" to "Alguien",
@@ -432,7 +437,7 @@ val ES: Map<String, String> = mapOf(
     "That is a tree export, not a backup. Open the tree's ⋮ menu › Import people." to "Eso es una exportación de un árbol, no una copia. Abrí el menú ⋮ del árbol › Importar personas.",
     "That isn't a GEDCOM file or a Raíces file." to "Ese no es un archivo GEDCOM ni un archivo de Raíces.",
     "The couple" to "La pareja",
-    "The relatives you invite see the tree and add the people they know, from their own phones. No account. Once shared, the tree stays shared." to "Los familiares que invitás ven el árbol y agregan a las personas que conocen, desde sus teléfonos. Sin cuenta. Una vez compartido, el árbol queda compartido.",
+    "The relatives you invite see the tree and add the people they know, from their own phones. No account. Until someone joins, you can stop sharing; after that the tree stays shared." to "Los familiares que invitás ven el árbol y agregan a las personas que conocen, desde sus teléfonos. Sin cuenta. Hasta que alguien se una, podés dejar de compartirlo; después el árbol queda compartido.",
     "Then add their parents, partners and children from their page. Everyone you share the tree with can add the relatives they know." to "Después agregá a sus padres, parejas e hijos desde su página. Todos con quienes compartís el árbol pueden agregar a los familiares que conocen.",
     "These devices have your trees and get every change." to "Estos dispositivos tienen tus árboles y reciben cada cambio.",
     "They already have two parents." to "Ya tiene a sus dos padres.",
